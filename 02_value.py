@@ -33,12 +33,29 @@ class Value:
     def __repr__(self):
         return f"Value(Data = {self._data})"
 
+def build_topo(val):
+    visited = set()
+    order = []
+
+    def make_order(item):
+        if item in visited:
+            return
+        visited.add(item)
+        for prev in item._prev:
+            make_order(prev)
+        order.append(item)
+
+    make_order(val)
+    order.reverse()
+    return order
+
+
 def backward(val):
-    if len(val._prev) == 0:
-        return
-    val._backward()
-    for i in val._prev:
-        backward(i)
+    order = build_topo(val)
+    for v in order:
+        v._backward()
+
+    
 
 
 def traversal(val, indent = 0):
@@ -91,4 +108,11 @@ for _ in range(3):
     z = z * z + a
 L = z
 run_test("T7 deep chain", L, [("a", a, 9.5)])
-        
+
+
+#My analysis
+# Naive backward called a node's _backward as soon as it reached it, even if
+# not all parents had added to its grad yet, so shared nodes pushed down
+# incomplete gradients (and pushed more than once). Fix: DFS post-order adds a
+# node only after all its children, so inputs come first and L last; reversed,
+# each node's _backward runs only after all its parents' grads are complete.
