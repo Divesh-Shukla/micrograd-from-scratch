@@ -7,6 +7,8 @@ class Value:
         self._backward = lambda:None
 
     def __add__(self, other):
+        if isinstance(other, (int, float)):
+            other = Value(other)
         out = Value(self._data + other._data, (self,other), '+')
         def _backward():
             self._grad += 1 * out._grad
@@ -14,7 +16,12 @@ class Value:
         out._backward = _backward
         return out
 
+    def __radd__(self, other):
+        return self.__add__(other)
+
     def __mul__(self, other):
+        if isinstance(other, (int, float)):
+            other = Value(other)
         out = Value(self._data * other._data, (self, other), '*')
         def _backward():
             self._grad += other._data * out._grad
@@ -22,11 +29,30 @@ class Value:
         out._backward = _backward
         return out
 
+    def __rmul__(self, other):
+        return self.__mul__(other)
+
+    def __neg__(self):
+        return self*(-1)
+
     def __sub__(self, other):
+        if isinstance(other, (int, float)):
+            other = Value(other)
         out =  Value(self._data - other._data, (self, other), '-')
         def _backward():
             self._grad += 1 * out._grad
             other._grad += -1 * out._grad
+        out._backward = _backward
+        return out
+
+    def __rsub__(self, other):
+        return other + (-self)
+
+    def __pow__(self, other):
+        assert isinstance(other,(int,float))
+        out = Value(self._data**other, (self,), '**')
+        def _backward():
+            self._grad += other*(self._data**(other-1)) * out._grad
         out._backward = _backward
         return out
 
@@ -58,3 +84,8 @@ def backward(val):
         v._backward()
 
     
+if __name__ == "__main__":
+    a = Value(3.0)
+    print(a+2, a*2, a-2)
+    print(2*a, 2+a)
+    for i in range(5):print(a**i)
