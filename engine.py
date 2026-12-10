@@ -68,12 +68,23 @@ class Value:
             other = Value(other)
         return other*self**-1
 
-        def exp(self):
-            out = Value(math.exp(self._data), (self,), 'exp')
-            def _backward():
-                self._grad += out._data * out._grad
-            out._backward = _backward
-            return out
+    def exp(self):
+        out = Value(math.exp(self._data), (self,), 'exp')
+        def _backward():
+            self._grad += out._data * out._grad
+        out._backward = _backward
+        return out
+
+    def tanh_from_ops(self):
+        e = (2 * self).exp()
+        return (e-1)/(e+1)
+
+    def tanh(self):
+        out = Value(math.tanh(self._data), (self,), 'tanh')
+        def _backwards():
+            self._grad += (1-(out._data)**2)*out._grad
+        out._backward = _backwards
+        return out
 
     def __repr__(self):
         return f"Value(Data = {self._data})"
@@ -104,8 +115,15 @@ def backward(val):
 
     
 if __name__ == "__main__":
-    a = Value(3.0)
-    print(a+2, a*2, a-2)
-    print(2*a, 2+a)
-    for i in range(5):print(f"a**{i}:{a**i}")
-    print(f"1/a: {1/a}")
+    print("1. Using tanh_from_ops:")
+    a = Value(0.5); L = a.tanh_from_ops()
+    L._grad = 1.0; backward(L)
+    print(L._data, math.tanh(0.5))   # both ≈ 0.4621
+    print(a._grad)                   # ≈ 0.7864
+
+    print("2. Using tanh:")
+    b = Value(0.5); L = b.tanh(); 
+    L._grad = 1.0; backward(L)
+    print(L._data, math.tanh(0.5))   # both ≈ 0.4621
+    print(b._grad)                   # ≈ 0.7864
+
