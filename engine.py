@@ -1,3 +1,5 @@
+import math
+
 class Value:
     def __init__(self, data, _prev = (), _op = ''):
         self._data = data
@@ -56,6 +58,23 @@ class Value:
         out._backward = _backward
         return out
 
+    def __truediv__(self, other):
+        if isinstance(other,(int, float)):
+            other = Value(other)
+        return self*other**-1
+
+    def __rtruediv__(self, other):
+        if isinstance(other,(int,float)):
+            other = Value(other)
+        return other*self**-1
+
+        def exp(self):
+            out = Value(math.exp(self._data), (self,), 'exp')
+            def _backward():
+                self._grad += out._data * out._grad
+            out._backward = _backward
+            return out
+
     def __repr__(self):
         return f"Value(Data = {self._data})"
 
@@ -88,4 +107,5 @@ if __name__ == "__main__":
     a = Value(3.0)
     print(a+2, a*2, a-2)
     print(2*a, 2+a)
-    for i in range(5):print(a**i)
+    for i in range(5):print(f"a**{i}:{a**i}")
+    print(f"1/a: {1/a}")
