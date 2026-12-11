@@ -111,13 +111,13 @@ class Value:
 if __name__ == "__main__":
     print("1. Using tanh_from_ops:")
     a = Value(0.5); L = a.tanh_from_ops()
-    L._grad = 1.0; backward(L)
+    L.backward()
     print(L._data, math.tanh(0.5))   # both ≈ 0.4621
     print(a._grad)                   # ≈ 0.7864
 
     print("2. Using tanh:")
     b = Value(0.5); L = b.tanh(); 
-    L._grad = 1.0; backward(L)
+    L. backward()    
     print(L._data, math.tanh(0.5))   # both ≈ 0.4621
     print(b._grad)                   # ≈ 0.7864
 
