@@ -14,14 +14,47 @@ class Neuron:
         return act.tanh()
 
     def parameters(self):
-        return self._w + [self._b]       
+        return self._w + [self._b] 
+
+class Layer:
+    def __init__(self, nin, nout):
+        self._neurons = [Neuron(nin) for _ in range(nout)]
+
+    def __call__(self, x):
+        out = []
+        for neuron in self._neurons:
+            out.append(neuron(x))
+        return out
+
+    def parameters(self):
+        out = []
+        for neurons in self._neurons:
+            out += neurons.parameters()
+        return out
+
+class MLP:
+    def __init__(self, nin, nouts):
+        sizes = [nin]+nouts
+        self._layers = [Layer(i,i+1) for i in range(len(sizes)-1)]
+
+    def __call__(self, x):
+        for layers in self._layers:
+            x = layers(x)
+        return x
+
+    def parameters(self):
+        out = []
+        for layers in self._layers:
+            out += layers.parameters()
+        return out
+    
+           
 
 if __name__ == "__main__":
 
-    n = Neuron(3)
-    out = n([2.0, 3.0, -1.0])
-    out.backward()
-    print(len(n.parameters()))                  # 4. Why 4?
-    print([p._grad for p in n.parameters()])    # 4 non-zero numbers
+    L = Layer(3, 4)
+    outs = L([2.0, 3.0, -1.0])
+    print(outs)                    # 4 Values, each between -1 and 1
+    print(len(L.parameters()))     # predict first: 4 neurons × (3 weights + 1 bias) = ?
 
     
