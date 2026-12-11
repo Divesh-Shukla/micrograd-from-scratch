@@ -38,14 +38,7 @@ class Value:
         return self*(-1)
 
     def __sub__(self, other):
-        if isinstance(other, (int, float)):
-            other = Value(other)
-        out =  Value(self._data - other._data, (self, other), '-')
-        def _backward():
-            self._grad += 1 * out._grad
-            other._grad += -1 * out._grad
-        out._backward = _backward
-        return out
+        return self + (-other)
 
     def __rsub__(self, other):
         return other + (-self)
@@ -91,27 +84,28 @@ class Value:
 
     def getVal(self): return self._data
 
-def build_topo(val):
-    visited = set()
-    order = []
+    def build_topo(self):
+        visited = set()
+        order = []
 
-    def make_order(item):
-        if item in visited:
-            return
-        visited.add(item)
-        for prev in item._prev:
-            make_order(prev)
-        order.append(item)
+        def make_order(item):
+            if item in visited:
+                return
+            visited.add(item)
+            for prev in item._prev:
+                make_order(prev)
+            order.append(item)
+        make_order(self)
+        return order
 
-    make_order(val)
-    order.reverse()
-    return order
+    def backward(self):
+        topo = self.build_topo()
+        self._grad = 1.0
+        for v in reversed(topo):
+            v._backward()
+        
 
 
-def backward(val):
-    order = build_topo(val)
-    for v in order:
-        v._backward()
 
     
 if __name__ == "__main__":
