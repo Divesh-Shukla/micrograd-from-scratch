@@ -34,8 +34,8 @@ class Layer:
 
 class MLP:
     def __init__(self, nin, nouts):
-        sizes = [nin]+nouts
-        self._layers = [Layer(i,i+1) for i in range(len(sizes)-1)]
+        self._sizes = [nin]+nouts
+        self._layers = [Layer(self._sizes[i],self._sizes[i+1]) for i in range(len(self._sizes)-1)]
 
     def __call__(self, x):
         for layers in self._layers:

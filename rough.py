@@ -1,20 +1,16 @@
-def build_topo(val):
-    visited = set()
-    order = []
+from engine import Value
+import random
 
-    def make_topo(item):
-        if item in visited:
-            return
-        visited.add(item)
-        for prev in item._prev:
-            make_topo(prev)
-        order.append(item)
+class Neuron:
+    def __init__(self, nin):
+        self._w = [Value(random.uniform(-1,1)) for i in range (nin)]
+        self._b = Value(random.uniform(-1,1))
 
-    make_topo(val)
-    order.reverse()
-    return order
+    def __call__(self, x):
+        out = 0.0
+        for xi,wi in zip(x, self._w):
+            out+=xi*wi
+        return out
 
-def backward(val):
-    order = build_topo(val)
-    for item in order:
-        item._backward()
+    def parameters(self):
+        return self._w + [self._b]
